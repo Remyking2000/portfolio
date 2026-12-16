@@ -3,16 +3,36 @@ import { cn } from "@/lib/utils"
 import { useState } from "react"
 
 
+const contactEmail = "ycremy2000@gmail.com";
+
 export const ContactSection = () => {
-    const [isSubmitting, setIsSubmitting] = useState(false);
-   const handleSubmit = (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-     setTimeout(() => {
-      alert("Message sent successfully!");
-    // Here you can send the data to your server or API
-   }, 1500);
-   setIsSubmitting(false);}
+  const [notice, setNotice] = useState("");
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const [name, email, message] = ["name", "email", "message"].map(
+      (key) => String(fields.get(key) || "").trim(),
+    );
+    if (!name || !email || !message) {
+      setNotice("Please enter your name, email address and message.");
+      return;
+    }
+    const subject = encodeURIComponent("Portfolio inquiry");
+    const body = encodeURIComponent(
+      [message, "", "From: " + name, "Reply email: " + email].join("\r\n"),
+    );
+    if (event.nativeEvent.submitter?.value === "gmail") {
+      window.open(
+        "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(contactEmail)
+          + "&su=" + subject + "&body=" + body,
+        "_blank", "noopener,noreferrer",
+      );
+      setNotice("Send the draft in Gmail. If it didn’t open, you can email the address shown.");
+    } else {
+      window.location.href = "mailto:" + contactEmail + "?subject=" + subject + "&body=" + body;
+      setNotice("Send the draft in your email app. If no app opened, try Open in Gmail.");
+    }
+  };
     return (
     <section id="contact" className="py-24 px-4 relative bg-secondary/30">
       <div className="container mx-auto max-w-5xl">
@@ -35,8 +55,8 @@ export const ContactSection = () => {
                </div>
                <div>
                  <h4 className="font-medium">Email</h4>
-                 <a href="mailto:ycremy2000@gmail.com" className="text-muted-foreground hover:text-primary transition-colors">
-                   ycremy2000@gmail.com
+                 <a href={"mailto:" + contactEmail} className="text-muted-foreground hover:text-primary transition-colors">
+                   {contactEmail}
                  </a>
                </div>
             </div>
@@ -78,17 +98,17 @@ export const ContactSection = () => {
            </div>
           </div>
           
-          <div className="bg-card p-8 rounded-lg shadow-xs"
-           onSubmit={handleSubmit}>
-              <h3 className="text-2xl font-semibold mb-6">Send a Message</h3>
+          <div className="bg-card p-8 rounded-lg shadow-xs">
+              <h3 className="text-2xl font-semibold mb-6">Write an Email</h3>
+              <p className="mb-6 text-sm text-muted-foreground">Open a draft in your email app or Gmail, then send it from there.</p>
 
-              <form className="space-y-6">
+              <form className="space-y-6" onSubmit={handleSubmit}>
                 <div>
                   <label htmlFor="name" 
                   className="block text-sm font-medium mb-2"
                   >
                     Your Name</label>
-                  <input type="text" id="name" name="name" required
+                  <input type="text" id="name" name="name" maxLength={100} required
                   className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-hidden focus:ring-2 focus:ring-primary"
                   placeholder="John Doe..." 
                   />
@@ -99,32 +119,36 @@ export const ContactSection = () => {
                   className="block text-sm font-medium mb-2"
                   >
                     Your Email</label>
-                  <input type="email" id="email" name="email" required
-                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-hidden foucs:ring-2 focus:ring-primary"
-                  placeholder="john@gamil.com" 
+                  <input type="email" id="email" name="email" maxLength={254} required
+                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-hidden focus:ring-2 focus:ring-primary"
+                  placeholder="john@example.com" 
                   />
                 </div>
 
                   <div>
-                  <label htmlFor="massage" 
+                  <label htmlFor="message" 
                   className="block text-sm font-medium mb-2"
                   >
                     Your Message</label>
-                  <textarea id="message" name="message" required
-                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-hidden foucs:ring-2 focus:ring-primary resize-none "
+                  <textarea id="message" name="message" maxLength={2000} required
+                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-hidden focus:ring-2 focus:ring-primary resize-none "
                   placeholder="Hello, I'd like to talk about..." 
                   />
                 </div>
 
                 <button 
                 type="submit"
-                disabled={isSubmitting}
+                value="email"
                  className={cn(
                   "cosmic-button w-full flex items-center justify-center gap-2"
                 )}>
-                 { isSubmitting ?"sending...":"Send Message"}
-                  <Send size={16} />
+                 Open Email Draft
+                  <Send size={16} aria-hidden="true" />
                 </button>
+                <button type="submit" value="gmail" className="w-full rounded-md border border-input px-4 py-2 hover:text-primary">
+                  Open in Gmail
+                </button>
+                <p role="status" className="text-sm text-muted-foreground">{notice}</p>
               </form>
           </div>
         </div>
