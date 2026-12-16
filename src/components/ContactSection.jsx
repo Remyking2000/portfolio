@@ -4,7 +4,7 @@ import { useState } from "react"
 
 
 const contactEmail = "ycremy2000@gmail.com";
-const formId = import.meta.env.VITE_CONTACT_FORM_ID?.trim() || "";
+const formId = import.meta.env.VITE_CONTACT_FORM_ID?.trim() || "xgayzpwq";
 const canSendDirectly = /^[a-zA-Z0-9]+$/.test(formId);
 
 export const ContactSection = () => {
@@ -126,7 +126,7 @@ export const ContactSection = () => {
           
           <div className="bg-card p-8 rounded-lg shadow-xs">
               <h3 className="text-2xl font-semibold mb-6">{canSendDirectly ? "Send a Message" : "Write an Email"}</h3>
-              <p className="mb-6 text-sm text-muted-foreground">{canSendDirectly ? "Send your message directly from this page." : "Open a draft in your email app or Gmail, then send it from there."}</p>
+              <p className="mb-6 text-sm text-muted-foreground">{canSendDirectly ? "Send your message directly from this page. Formspree processes your submission." : "Open a draft in your email app or Gmail, then send it from there."}</p>
 
               <form className="space-y-6" onSubmit={handleSubmit}>
                 <div>
