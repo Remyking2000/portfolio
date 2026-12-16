@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-border: hsl(var(--border));
@@ -15,12 +16,8 @@
   
   --animate-float: float 6s ease-in-out infinite;
   --animate-pulse-subtle: pulse-subtle 4s ease-in-out infinite;
-  --animate-fade-in: fade-in 0.7s ease-out forwards;
-  --animate-fade-in-delay-1: fade-in 0.7s ease-out 0.2s forwards;
-  --animate-fade-in-delay-2: fade-in 0.7s ease-out 0.4s forwards;
-  --animate-fade-in-delay-3: fade-in 0.7s ease-out 0.6s forwards;
-  --animate-fade-in-delay-4: fade-in 0.7s ease-out 0.8s forwards;
-  --animate-meteor: meteor 5s linear infinite;
+  --animate-portfolio-enter: portfolio-enter 550ms ease-out;
+  --animate-meteor: meteor 12s linear infinite;
 
   @keyframes float {
     0%,
@@ -40,26 +37,28 @@
       opacity: 0.8;
     }
   }
-  @keyframes fade-in {
+  @keyframes portfolio-enter {
     from {
       opacity: 0;
-      transform: translateY(20px);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
     }
   }
   @keyframes meteor {
     0% {
-      transform: rotate(215deg) translateX(0);
-      opacity: 1;
+      transform: rotate(35deg) translateX(-90px);
+      opacity: 0;
     }
-    70% {
-      opacity: 1;
+    4% {
+      opacity: 0.8;
     }
+    11% {
+      opacity: 0.65;
+    }
+    19%,
     100% {
-      transform: rotate(215deg) translateX(-500px);
+      transform: rotate(35deg) translateX(clamp(240px, 34vw, 540px));
       opacity: 0;
     }
   }
@@ -72,6 +71,7 @@
     --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
+    --meteor-color: 225 46% 48%;
 
     --primary: 250 47% 60%;
     --primary-foreground: 210 40% 98%;
@@ -84,6 +84,7 @@
     --foreground: 213 31% 91%;
 
     --card: 222 47% 8%;
+    --meteor-color: 225 100% 94%;
 
     --primary: 250 65% 65%;
     --primary-foreground: 213 31% 91%;
@@ -97,7 +98,11 @@
   }
 
   html {
-    @apply scroll-smooth;
+    @apply motion-safe:scroll-smooth;
+  }
+
+  main > section[id] {
+    @apply scroll-mt-20;
   }
   
   body{
@@ -141,7 +146,46 @@
 }
 
 @utility card-hover{
-  @apply transition-transform duration-300 hover:scale-[1.02] hover:shadow-lg;
+  @apply transition-[translate,border-color,box-shadow] duration-300 ease-out
+         hover:border-primary/50 hover:shadow-lg hover:shadow-primary/15
+         focus-within:border-primary/50 focus-within:shadow-lg focus-within:shadow-primary/15
+         motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio > main > section,
+  .portfolio > footer {
+    --section-slide: -24px;
+    transition: opacity 360ms ease-in-out;
+  }
+
+  .portfolio > main > section:nth-of-type(even),
+  .portfolio > footer {
+    --section-slide: 24px;
+  }
+
+  .portfolio > main > section > .container,
+  .portfolio > footer > * {
+    transition: translate 420ms ease-out;
+  }
+
+  .portfolio [data-out-of-view]:not(:focus-within) {
+    opacity: 0;
+  }
+
+  .portfolio > main > section[data-out-of-view]:not(:focus-within) > .container,
+  .portfolio > footer[data-out-of-view]:not(:focus-within) > * {
+    translate: var(--section-slide) 0;
+  }
+
+  .portfolio > main > #hero > .container {
+    animation: hero-slide-in 550ms ease-out;
+  }
+
+  @keyframes hero-slide-in {
+    from { translate: var(--section-slide) 0; }
+    to { translate: none; }
+  }
 }
 
 @utility gradient-border{
@@ -162,8 +206,9 @@
 }
 
 @utility meteor{
-  @apply absolute bg-gradient-to-r from-white via-white to-transparent rounded-full;
-  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.4);
+  @apply absolute h-0.5 origin-right rounded-full opacity-0;
+  background: linear-gradient(to right, transparent, hsl(var(--meteor-color) / 0.4) 65%, hsl(var(--meteor-color)));
+  filter: drop-shadow(0 0 3px hsl(var(--meteor-color) / 0.45));
 }
 
 #root {

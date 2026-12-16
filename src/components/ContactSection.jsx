@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin, Linkedin, Instagram, X, Twitter ,Send} from "lucide-react"
+import { Mail, Phone, MapPin, Linkedin, X, Send } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
 
@@ -46,8 +46,8 @@ export const ContactSection = () => {
                </div>
                <div>
                  <h4 className="font-medium">Phone</h4>
-                 <a href="tel:+254 742 272 009" className="text-muted-foreground hover:text-primary transition-colors">
-                     +254 742 272 009
+                 <a href="tel:+254723494623" className="text-muted-foreground hover:text-primary transition-colors">
+                     +254 723494623
                  </a>
                </div>
             </div>
@@ -66,14 +66,11 @@ export const ContactSection = () => {
            <div className="pt-8"> 
                <h4 className="font-medium mb-4">Connect With Me</h4>
                <div className="flex space-x-4 justify-center">
-                <a href="#" target="_blank">
-                  <Linkedin/>
+                <a href="https://www.linkedin.com/in/remy-richard-91b9a8326/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <Linkedin aria-hidden="true" />
                 </a>
-                <a href="#" target="_blank">
-                  <X/>
-                </a>
-                <a href="#" target="_blank">
-                  <Instagram/>
+                <a href="https://x.com/yc_remy2000" target="_blank" rel="noopener noreferrer" aria-label="X">
+                  <X aria-hidden="true" />
                 </a>
               
 

@@ -1,40 +1,29 @@
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 export const ThemeToggle = () => {
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  useEffect(() => {
-    const storedTheme = localStorage.getItem("theme");
-    if (storedTheme === "dark") {
-      setIsDarkMode(true);
-      document.documentElement.classList.add("dark");
-    } else {
-      localStorage.setItem("theme", "light");
-      setIsDarkMode(false);
-    }
-  }, []);
+  const [isDarkMode, setIsDarkMode] = useState(() =>
+    document.documentElement.classList.contains("dark")
+  );
 
   const toggleTheme = () => {
-    if (isDarkMode) {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-      setIsDarkMode(false);
-    } else {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-      setIsDarkMode(true);
+    const nextIsDarkMode = !isDarkMode;
+    document.documentElement.classList.toggle("dark", nextIsDarkMode);
+    setIsDarkMode(nextIsDarkMode);
+
+    try {
+      localStorage.setItem("theme", nextIsDarkMode ? "dark" : "light");
+    } catch {
+      // The theme still changes for the current page.
     }
   };
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className={cn(
-        "fixed max-sm:hidden top-5 right-5 z-50 p-2 rounded-full transition-colors duration-300",
-        "focus:outlin-hidden"
-      )}
+      aria-label={isDarkMode ? "Switch to light theme" : "Switch to dark theme"}
+      className="grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-primary/10"
     >
       {isDarkMode ? (
         <Sun className="h-6 w-6 text-yellow-300" />

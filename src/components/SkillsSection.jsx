@@ -1,78 +1,60 @@
-import { useState } from "react"
-import { cn } from "@/lib/utils"; // Assuming you have a utility function for class names
+import { projects } from "@/lib/projects";
 
-
-  
-
-
-const skills = [
-  //frontend skills
-  { name: "HTML", level: 90, category: "Frontend" },
-  { name: "JavaScript", level: 85, category: "Frontend" },
-  { name: "CSS", level: 85  , category: "Frontend" },
-  { name: "React", level: 80, category: "Frontend" },
-  { name: "Tailwind CSS", level: 75, category: "Frontend" },
-
-
-
-  //tools
-  { name: "Git", level: 53, category: "Tools" },
-  { name: "GitHub", level: 80, category: "Tools" },
-  { name: "VS Code", level: 70, category: "Tools" },
-  {name: "Wordpress", level: 60, category: "Tools" },
-  
-
-  
-
+const skillGroups = [
+  {
+    title: "Frontend & UI",
+    description: "Responsive pages, forms, and reusable components.",
+    tools: ["React", "TypeScript", "Next.js", "Tailwind CSS"],
+    project: projects.laces,
+  },
+  {
+    title: "Backend & data",
+    description: "APIs, database design, and the logic behind stock and orders.",
+    tools: ["Node.js", "Express", "PostgreSQL", "Drizzle ORM"],
+    project: projects.jocta,
+  },
+  {
+    title: "Integrations & automation",
+    description: "Connecting apps to AI services, external data, WhatsApp, and email.",
+    tools: ["Gemini API", "PubChem", "WhatsApp", "Nodemailer"],
+    project: projects.chemai,
+  },
+  {
+    title: "Interactive web",
+    description: "Interactive maps, scroll-driven animation, and 3D experiments for the browser.",
+    tools: ["GSAP", "Three.js", "React Three Fiber", "Leaflet"],
+    project: projects.voyageon,
+  },
 ];
 
-const categories = ["all", "Frontend","Tools"]; 
-
-
-export const SkillsSection = () => {
-  const [activeCategory, setActiveCategory]= useState("all");
-
-  const filteredSkills = skills.filter((skill) => activeCategory === "all" || skill.category === activeCategory);
-  return( <section id="skills" 
-    className="py-24 px-4 relative bg-secondary/30"
-    > 
+export const SkillsSection = () => (
+  <section id="skills" className="relative px-4 py-24" aria-labelledby="skills-heading">
     <div className="container mx-auto max-w-5xl">
-      <h2 className="text-3xl md:text-4xl font-bold text-center mb-12"> 
-        My <span className="text-primary">Skills</span> 
+      <h2 id="skills-heading" className="mb-12 text-center text-3xl font-bold md:text-4xl">
+        My <span className="text-primary">Skills</span>
       </h2>
-       
-       <div className="flex flex-wrap justify-center gap-4 mb-12">
-         {categories.map((category,key) => (
-          <button key={key}
-          onClick={() => setActiveCategory(category)}
-           className={cn(
-            "px-5 py-2 rounded-full transition-colors duration-300 capitalize",
-            activeCategory === category ? "bg-primary text-primary-foreground" : "bg-secondary/70 text-foreground hover:bg-secondary" 
-            )}>
-            {category}
-          </button>
-         ))}
-       </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredSkills.map((skill, key) => (   
-          <div key={key} className="bg-card p-6 rounded-lg shadow-xs card-hover">
-            <div className="test-left mb-4">
-              <h3 className="font-semibold text-lg">{skill.name}</h3>
-            </div>
-            <div className="w-full bg-secondary/50 rounded-full overflow-hidden">
-              <div className="bg-primary h-2 rounded-full origin-left animate-[grow_1.5s_ease-out] "
-              style={{ width: `${skill.level}%` }} 
-              />
-            </div> 
-            <div className="text-right mt-1">
-              <span className="text-sm text-muted-foreground">{skill.level}%</span>
-            </div>
-          </div>
+      <div className="grid gap-6 text-left sm:grid-cols-2">
+        {skillGroups.map(({ title, description, tools, project }) => (
+          <article key={title} className="flex flex-col rounded-3xl border bg-card p-6">
+            <h3 className="text-lg font-semibold">{title}</h3>
+            <p className="mt-2 text-sm leading-relaxed">{description}</p>
+            <ul className="mb-5 mt-4 flex flex-wrap gap-2">
+              {tools.map((tool) => (
+                <li key={tool} className="rounded-full bg-primary/10 px-3 py-1 text-sm">
+                  {tool}
+                </li>
+              ))}
+            </ul>
+            <a
+              href={project.url}
+              aria-label={`View Project for ${project.name}`}
+              className="cosmic-button mt-auto self-center"
+            >
+              View Project
+            </a>
+          </article>
         ))}
-
       </div>
-
     </div>
-    </section>)  
-}
+  </section>
+);

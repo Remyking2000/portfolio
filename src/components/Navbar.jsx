@@ -1,80 +1,91 @@
-import {cn} from "@/lib/utils"
 import { Menu, X } from "lucide-react";
-import { useEffect,useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+import { ThemeToggle } from "./ThemeToggle";
 
 const navItems = [
-    { name: "Home", href: "#HERO" },
-    { name: "About", href: "#about" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Contact", href: "#contact" },
+  { name: "Home", href: "#hero" },
+  { name: "About", href: "#about" },
+  { name: "Skills", href: "#skills" },
+  { name: "Projects", href: "#projects" },
+  { name: "Contact", href: "#contact" },
 ];
 
-
 export const Navbar = () => {
-      const [isScrolled, setIsScrolled] = useState(false);
-      const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 10);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButton = useRef(null);
 
-      useEffect(() => {
-       const handleScroll = () => { 
-        setIsScrolled(window.scrollY > 10)}
-        window.addEventListener("scroll", handleScroll);
-        return () => {
-            window.removeEventListener("scroll", handleScroll);
-        };
-      },[])
-    return (
-    <nav className= {cn("fixed w-full z-40 transition-all duration-300",
-        isScrolled ? "py-3 bg-background/80 backdrop-blur-md shadow-x5" : "py-5"
-    )} >
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-       <div className="container flex items-center justify-between">
-         <a 
-         className="text-xl font-bold text-primary flex items-centre"
-          href="#hero"
-         >
-            <span className="relative z-10">
-                <span className="text-glow text-foreground ">Remy's</span> Portfolio
-                </span>
-         </a>
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape" && isMenuOpen) {
+      setIsMenuOpen(false);
+      menuButton.current?.focus();
+    }
+  };
 
-         {/* Desktop Navigation */}
-         <div className="hidden md:flex space-x-8">
-          {navItems.map((item,key) => (
-           <a key={key} href={item.href} className="text-foreground/80 hover:text-primary transition-colors duration-300">
-            {item.name}
-           </a>
+  return (
+    <nav
+      aria-label="Main navigation"
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 py-2 transition-colors duration-300 md:py-3",
+        isScrolled && "bg-background/90 shadow-sm backdrop-blur-md",
+        isMenuOpen && "max-md:bg-background/30 max-md:shadow-none max-md:backdrop-blur-none"
+      )}
+      onKeyDown={handleKeyDown}
+    >
+      <div className="container flex items-center justify-between gap-2 max-sm:px-4">
+        <a href="#hero" className="text-left text-lg font-bold text-primary sm:text-xl" onClick={() => setIsMenuOpen(false)}>
+          <span className="text-glow text-foreground">Remy’s</span> Portfolio
+        </a>
+
+        <div className="flex shrink-0 items-center gap-1 md:gap-6">
+          <div className="hidden items-center gap-6 md:flex lg:gap-8">
+            {navItems.map(({ name, href }) => (
+              <a key={href} href={href} className="text-foreground/80 transition-colors hover:text-primary">
+                {name}
+              </a>
+            ))}
+          </div>
+          <ThemeToggle />
+          <button
+            ref={menuButton}
+            type="button"
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-controls="mobile-navigation"
+            aria-expanded={isMenuOpen}
+            className="grid size-11 place-items-center rounded-full text-foreground transition-colors hover:bg-primary/10 md:hidden"
+            onClick={() => setIsMenuOpen((open) => !open)}
+          >
+            {isMenuOpen ? <X aria-hidden="true" size={23} /> : <Menu aria-hidden="true" size={23} />}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-navigation"
+        hidden={!isMenuOpen}
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-b border-border/50 bg-background/30 shadow-md backdrop-blur-sm md:hidden"
+      >
+        <ul className="container space-y-1 py-3 text-left max-sm:px-4">
+          {navItems.map(({ name, href }) => (
+            <li key={href}>
+              <a
+                href={href}
+                className="flex min-h-11 items-center rounded-lg px-3 text-base font-medium transition-colors hover:bg-primary/10 hover:text-primary focus-visible:bg-primary/10"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {name}
+              </a>
+            </li>
           ))}
-         </div>
-
-         {/* mobile navigation */}
-
-          <button onClick={()=> setIsMenuOpen((prev)=>!prev)} 
-            className="md:hidden p-2 text-foreground z-50"
-            aria-label= {isMenuOpen ? "Close menu" : "Open menu"}>
-            {isMenuOpen ? <X size={24}/>: <Menu size={24} />}</button>
-
-         <div className= {cn(
-          "fixed inset-0 bg-background/95 backdrop-blur-md z-40 flex flex-col items-center justify-center ",
-           " transition-all duration-300 md:hidden",
-           isMenuOpen ?
-            "opacity-100 pointer-events-auto" : 
-           "opacity-0 pointer-events-none"
-         )}>
-         <div className="flex flex-col space-y-8 text-xl">
-          {navItems.map((item,key) => (
-           <a key={key} href={item.href}
-            className="text-foreground/80 hover:text-primary transition-colors duration-300"
-            onClick={() => setIsMenuOpen(false)}
-            >
-            {item.name}
-           </a>
-          ))}
-         </div>
-         </div>
-
-       </div>
-
+        </ul>
+      </div>
     </nav>
-);
-}
+  );
+};
