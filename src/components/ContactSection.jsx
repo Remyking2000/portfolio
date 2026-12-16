@@ -4,12 +4,17 @@ import { useState } from "react"
 
 
 const contactEmail = "ycremy2000@gmail.com";
+const formId = import.meta.env.VITE_CONTACT_FORM_ID?.trim() || "";
+const canSendDirectly = /^[a-zA-Z0-9]+$/.test(formId);
 
 export const ContactSection = () => {
   const [notice, setNotice] = useState("");
-  const handleSubmit = (event) => {
+  const [isSending, setIsSending] = useState(false);
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+    if (isSending) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     const [name, email, message] = ["name", "email", "message"].map(
       (key) => String(fields.get(key) || "").trim(),
     );
@@ -17,6 +22,27 @@ export const ContactSection = () => {
       setNotice("Please enter your name, email address and message.");
       return;
     }
+    if (canSendDirectly) {
+      setIsSending(true);
+      setNotice("Sending your message…");
+      try {
+        const response = await fetch("https://formspree.io/f/" + formId, {
+          method: "POST",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, message, _subject: "Portfolio inquiry" }),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error("Delivery not confirmed");
+        form.reset();
+        setNotice("Thanks! Your message was submitted.");
+      } catch {
+        setNotice("I couldn’t confirm your message went through. Try again or use the email address shown.");
+      } finally {
+        setIsSending(false);
+      }
+      return;
+    }
+
     const subject = encodeURIComponent("Portfolio inquiry");
     const body = encodeURIComponent(
       [message, "", "From: " + name, "Reply email: " + email].join("\r\n"),
@@ -99,8 +125,8 @@ export const ContactSection = () => {
           </div>
           
           <div className="bg-card p-8 rounded-lg shadow-xs">
-              <h3 className="text-2xl font-semibold mb-6">Write an Email</h3>
-              <p className="mb-6 text-sm text-muted-foreground">Open a draft in your email app or Gmail, then send it from there.</p>
+              <h3 className="text-2xl font-semibold mb-6">{canSendDirectly ? "Send a Message" : "Write an Email"}</h3>
+              <p className="mb-6 text-sm text-muted-foreground">{canSendDirectly ? "Send your message directly from this page." : "Open a draft in your email app or Gmail, then send it from there."}</p>
 
               <form className="space-y-6" onSubmit={handleSubmit}>
                 <div>
@@ -138,16 +164,16 @@ export const ContactSection = () => {
 
                 <button 
                 type="submit"
-                value="email"
+                value="email" disabled={isSending}
                  className={cn(
                   "cosmic-button w-full flex items-center justify-center gap-2"
                 )}>
-                 Open Email Draft
+                 {isSending ? "Sending…" : canSendDirectly ? "Send Message" : "Open Email Draft"}
                   <Send size={16} aria-hidden="true" />
                 </button>
-                <button type="submit" value="gmail" className="w-full rounded-md border border-input px-4 py-2 hover:text-primary">
+                {!canSendDirectly && <button type="submit" value="gmail" className="w-full rounded-md border border-input px-4 py-2 hover:text-primary">
                   Open in Gmail
-                </button>
+                </button> }
                 <p role="status" className="text-sm text-muted-foreground">{notice}</p>
               </form>
           </div>
